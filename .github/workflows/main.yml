@@ -13,12 +13,15 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
       - run: |
-          mkdir -p /tmp/game_www
+          mkdir -p /tmp/game_www resources
           cp -r GTA_VI.html assets /tmp/game_www/
           mv /tmp/game_www/GTA_VI.html /tmp/game_www/index.html
           mv /tmp/game_www www
+          cp icon.png resources/icon.png
+          npm install @capacitor/assets
           npm install
           npx cap add android
+          npx capacitor-assets generate --android
           sed -i 's/<activity/<activity android:screenOrientation="sensorLandscape"/' android/app/src/main/AndroidManifest.xml
           npx cap sync android
           cd android && ./gradlew assembleDebug
