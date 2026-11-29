@@ -14,7 +14,14 @@ jobs:
           java-version: '17'
       - run: |
           mkdir -p www
-          cp -r index.html assets www/
+          HTML_FILE=$(find . -maxdepth 3 -iname "*.html" ! -path "./www/*" ! -path "./node_modules/*" | head -n 1)
+          echo "Found HTML: $HTML_FILE"
+          GAME_DIR=$(dirname "$HTML_FILE")
+          cp -r "$GAME_DIR"/* www/
+          if [ "$(basename "$HTML_FILE")" != "index.html" ]; then
+            mv "www/$(basename "$HTML_FILE")" www/index.html
+          fi
+          rm -rf www/.github www/package.json www/capacitor.config.json www/www
           npm install
           npx cap add android
           npx cap sync android
